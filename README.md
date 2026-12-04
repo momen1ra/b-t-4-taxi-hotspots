@@ -1,6 +1,5 @@
 # b-t-4-taxi-hotspots
 
-
 ## Our extension
 **Problem it solves:** A taxi company must decide where and when to send cars before demand peaks.
 
