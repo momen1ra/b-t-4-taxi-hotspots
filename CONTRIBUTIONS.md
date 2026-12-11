@@ -9,7 +9,7 @@ history must match this file (every member commits from their own account).
 | Mahmoud | [MahmoudAsh155](https://github.com/MahmoudAsh155) | src/serial/ (baseline), data pipeline | __% |
 | Ahmed Hany | [Ahmed-Hany4223](https://github.com/Ahmed-Hany4223) | src/distributed/ (Spark job), correctness test | __% |
 | Adham Gamal | [adham417](https://github.com/adham417) | benchmarks + docs (results, speedup, failure log) | __% |
-| <name> | ~~hassanradwan12006~~ ⚠️ username not found on GitHub — fix before Sat | hotspot map + sample data + demo video | __% |
+| Hassan Radwan | [hassanradwan12006-glitch](https://github.com/hassanradwan12006-glitch) | hotspot map + sample data + demo video | __% |
 
 > Fill this in before Mon 14/12. A member missing from the git history or who
 > cannot explain their part may receive a lower individual mark (PDF section 6).

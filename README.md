@@ -14,7 +14,7 @@ against a serial pandas baseline.**
 | Mahmoud | [@MahmoudAsh155](https://github.com/MahmoudAsh155) |
 | Ahmed Hany | [@Ahmed-Hany4223](https://github.com/Ahmed-Hany4223) |
 | Adham Gamal | [@adham417](https://github.com/adham417) |
-| \<member 5\> | ~~hassanradwan12006~~ ⚠️ username not found — update when fixed |
+| Hassan Radwan | [@hassanradwan12006-glitch](https://github.com/hassanradwan12006-glitch) |
 
 SCx61 Distributed Computing — Faculty of Computers and AI, Benha University,
 Fall 2026.
