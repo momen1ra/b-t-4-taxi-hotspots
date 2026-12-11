@@ -1,0 +1,5 @@
+# Python deps for the job container (image ships Python 3.8 + pyspark 3.5.6).
+# Pins must stay 3.8-compatible: pandas 1.5.x, pyarrow 14.x, matplotlib 3.7.x.
+pandas==1.5.3
+pyarrow==14.0.2
+matplotlib==3.7.5

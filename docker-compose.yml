@@ -1,0 +1,47 @@
+services:
+  spark-master:
+    image: apache/spark:3.5.6
+    command: /opt/spark/bin/spark-class org.apache.spark.deploy.master.Master
+            --host spark-master --port 7077 --webui-port 8080
+    ports:
+      - "8080:8080"   # master UI
+      - "7077:7077"   # cluster URL
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8080/ || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  spark-worker:
+    image: apache/spark:3.5.6
+    command: /opt/spark/bin/spark-class org.apache.spark.deploy.worker.Worker
+            spark://spark-master:7077 --webui-port 8081
+            --cores 1 --memory 2g
+    depends_on:
+      spark-master:
+        condition: service_healthy
+    # executors run HERE, not in the job container, so they need the data too:
+    volumes:
+      - .:/project
+    working_dir: /project
+    deploy:
+      replicas: 4      # 4 workers x 1 core -> benchmarks use 1, 2, 4 of them
+
+  job:
+    build: .
+    depends_on:
+      spark-master:
+        condition: service_healthy
+    command: sleep infinity
+    working_dir: /project
+    volumes:
+      - .:/project
+    environment:
+      SPARK_MASTER: spark://spark-master:7077
+      SPARK_DRIVER_HOST: job
+      # the apache/spark image only exports these in its entrypoint;
+      # `docker compose exec` starts a bare shell, so set them here too:
+      PATH: /opt/spark/bin:/opt/java/openjdk/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+      PYTHONPATH: /opt/spark/python:/opt/spark/python/lib/py4j-0.10.9.7-src.zip
+    ports:
+      - "4040:4040"   # Spark application UI

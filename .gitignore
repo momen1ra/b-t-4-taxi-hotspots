@@ -1,0 +1,22 @@
+# big data stays out of git (data/download.sh fetches it)
+data/raw/
+# generated outputs (benchmarks/results.csv IS committed, this is not)
+benchmarks/out/
+# python / spark
+__pycache__/
+*.pyc
+.pytest_cache/
+spark-warehouse/
+metastore_db/
+derby.log
+.ipynb_checkpoints/
+# course brief (kept next to the code, not committed)
+docs/spec/
+# secrets / env
+.env
+.env.*
+!.env.example
+# editors / os
+.vscode/
+.idea/
+.DS_Store
