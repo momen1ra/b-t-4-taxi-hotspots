@@ -10,10 +10,11 @@ against a serial pandas baseline.**
 
 | Name | GitHub |
 |---|---|
-| <member 1> | <handle> |
-| <member 2> | <handle> |
-| <member 3> | <handle> |
-| <member 4> | <handle> |
+| Momen Ramadan | [@momen1ra](https://github.com/momen1ra) |
+| Mahmoud | [@MahmoudAsh155](https://github.com/MahmoudAsh155) |
+| Ahmed Hany | [@Ahmed-Hany4223](https://github.com/Ahmed-Hany4223) |
+| Adham Gamal | [@adham417](https://github.com/adham417) |
+| \<member 5\> | ~~hassanradwan12006~~ ⚠️ username not found — update when fixed |
 
 SCx61 Distributed Computing — Faculty of Computers and AI, Benha University,
 Fall 2026.

@@ -5,10 +5,11 @@ history must match this file (every member commits from their own account).
 
 | Member | GitHub handle | Files / parts owned | % |
 |---|---|---|---|
-| <name> | <handle> | src/serial/ (baseline), data pipeline | __% |
-| <name> | <handle> | src/distributed/ (Spark job), correctness test | __% |
-| <name> | <handle> | benchmarks + docs (results, speedup, failure log) | __% |
-| <name> | <handle> | Docker cluster + README + slides + video | __% |
+| Momen Ramadan | [momen1ra](https://github.com/momen1ra) | Docker cluster + README + slides + video | __% |
+| Mahmoud | [MahmoudAsh155](https://github.com/MahmoudAsh155) | src/serial/ (baseline), data pipeline | __% |
+| Ahmed Hany | [Ahmed-Hany4223](https://github.com/Ahmed-Hany4223) | src/distributed/ (Spark job), correctness test | __% |
+| Adham Gamal | [adham417](https://github.com/adham417) | benchmarks + docs (results, speedup, failure log) | __% |
+| <name> | ~~hassanradwan12006~~ ⚠️ username not found on GitHub — fix before Sat | hotspot map + sample data + demo video | __% |
 
 > Fill this in before Mon 14/12. A member missing from the git history or who
 > cannot explain their part may receive a lower individual mark (PDF section 6).
