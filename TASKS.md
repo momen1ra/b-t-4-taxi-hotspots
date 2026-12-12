@@ -72,11 +72,11 @@
 > **تحذير:** لو المجموع مش 100 هيتصلح — والهدف إن كل واحد يبقى راضي
 > عن رقمه قبل ما يتكتب في `CONTRIBUTIONS.md`.
 
-| العضو | النسبة | توقيع (اختار رقمك بنفسك) |
+| العضو | النسبة | توقيع (الرقم متّفق عليه) |
 |---|---|---|
-| Momen Ramadan | __% | __ |
-| Mahmoud | __% | __ |
-| Ahmed Hany | __% | __ |
-| Adham Gamal | __% | __ |
-| Hassan Radwan | __% | __ |
+| Momen Ramadan | 20% | ✅ agreed |
+| Mahmoud | 20% | ✅ agreed |
+| Ahmed Hany | 20% | ✅ agreed |
+| Adham Gamal | 20% | ✅ agreed |
+| Hassan Radwan | 20% | ✅ agreed |
 | **المجموع** | **100%** | |
