@@ -80,6 +80,25 @@ median of 3 runs per cell:
 
 ![speedup](docs/speedup.png)
 
+### Proof: the hotspot map, every hour (B-T-4 card)
+
+`--full` writes all `(hour, cell, trips)` rows, then
+`benchmarks/plot_hotspot_map.py` draws the top cells per hour — 24 panels
+from the 3-month run (9.27M trips, 5,103 cells):
+
+```bash
+spark-submit ... src/distributed/hotspots.py --data <3 months> \
+    --full benchmarks/out/full_3m.csv
+python3 benchmarks/plot_hotspot_map.py --in benchmarks/out/full_3m.csv \
+    --centroids data/sample/zone_centroids.csv --out docs/hotspots_per_hour.png
+```
+
+![hotspots per hour](docs/hotspots_per_hour.png)
+
+Midtown Manhattan glows darkest through the afternoon and evening rush
+(12:00–19:00), JFK sits as the isolated hotspot south-east, and the early
+morning hours spread thin — exactly the pattern a dispatcher would expect.
+
 **3-line explanation of the speedup chart (E4):**
 1. **The line never crosses 1.0×** — 4 workers take *longer* than 1 (0.62× /
    0.74×), because this laptop has only **4 physical cores** shared by the

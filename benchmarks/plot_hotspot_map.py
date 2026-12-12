@@ -73,9 +73,13 @@ def main():
     fig.suptitle("NYC yellow-taxi pickup hotspots by hour "
                  "(top cells per hour, 3 months of trips)",
                  fontsize=17, fontweight="bold", color="#151311", y=0.995)
-    fig.colorbar(sc, ax=axes, shrink=0.5, pad=0.01,
-                 label="trips in cell")
-    fig.tight_layout(rect=(0, 0, 1, 0.985))
+    # explicit layout (tight_layout would drag the colourbar into the grid)
+    fig.subplots_adjust(left=0.02, right=0.90, top=0.955, bottom=0.035,
+                        wspace=0.04, hspace=0.22)
+    # colourbar in its own strip in the right margin
+    cax = fig.add_axes([0.915, 0.30, 0.013, 0.40])
+    fig.colorbar(sc, cax=cax, label="trips in cell")
+    print("cax pos:", cax.get_position())
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
     fig.savefig(args.out, facecolor="white")
     print(f"wrote {args.out}")
