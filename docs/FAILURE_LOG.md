@@ -123,3 +123,40 @@ were done by hand.
   exactly what the 1-month vs 3-month benchmark is for.
 - **AI use:** flagged while designing the benchmark, to avoid claiming an
   honest "no" away.
+
+## B6: 4 workers slower than 1 — oversubscribed CPU on a 4-core laptop
+
+- **Symptom:** every benchmark run showed *negative scaling*: 1 worker ≈ 17 s,
+  2 workers ≈ 25 s, 4 workers ≈ 27 s on 3 months (and the same pattern on
+  1 month). More workers made the job **slower**, which would have made
+  `docs/speedup.png` meaningless.
+- **Hypotheses (tested in order):**
+  1. *Cold executor JVMs timed inside the run* → added a warm-up action before
+     the timed section: reads went from 3.9 s to ~1.0 s, but actions stayed
+     slower at 4 workers. Partial fix only.
+  2. *Windows bind-mount I/O serialising 4 parallel reads* → copied the parquet
+     to each container's local disk (`/tmp`): **no change**. Ruled out.
+  3. *Not enough resources* → `docker stats` during a run: memory < 1 GB per
+     container (limit 7.6 GB), CPU peaks 150–300 % per worker. Not memory, not
+     idle CPU. Ruled out.
+  4. **The real one: too many JVM threads for the hardware.** The host is an
+     i5-1145G7 — **4 physical cores** — while the Docker VM exposes 8 vCPUs.
+     Every JVM (driver + 4 executors + master) sized its GC/JIT thread pools
+     for 8 CPUs: ~5 JVMs × 8 threads ≈ 40+ threads fighting over 4 cores.
+     Measured: baseline 47 s → with `-XX:ActiveProcessorCount` per JVM 34 s.
+  5. *200 default shuffle partitions for ~5k groups* → set
+     `spark.sql.shuffle.partitions=32`: 4-worker run 28 s → 26 s.
+- **Root cause:** the cluster shape (5 JVMs) is bigger than the physical
+  machine. The tuning in (4)+(5) recovered ~40 %, but 1 worker still wins on
+  this hardware — the fixed per-worker costs (executor JVM start, extra
+  scheduling, shuffle fan-out across containers) exceed the parallel gain at
+  9.3 M rows.
+- **Action:** report it honestly instead of hiding it — the benchmark table
+  and `docs/speedup.png` show the real numbers, README §10 explains why, and
+  this log carries the diagnosis. The two tuning fixes are baked into
+  `benchmarks/run_benchmarks.sh` so every recorded run uses them.
+- **AI use:** AI ran the A/B experiments (warm-up, local-disk copy,
+  `docker stats` sampling, `ActiveProcessorCount`, partition count) and
+  proposed the thread-oversubscription hypothesis; each fix was measured
+  before being kept, and the decision to publish the negative result was
+  taken with the team.

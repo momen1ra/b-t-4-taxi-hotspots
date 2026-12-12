@@ -181,7 +181,7 @@ def build():
          "Top-5 hotspot cells for every hour of the day, as one CSV a dispatcher can read."),
     ], H - 140, size=15, gap=34)
     c.setFillColor(PANEL)
-    c.roundedRectangle(W - M - 250, 120, W - M, 300, 12, stroke=0, fill=1)
+    c.roundRect(W - M - 250, 120, W - M, 300, 12, stroke=0, fill=1)
     c.setFillColor(BRICK)
     c.setFont("Helvetica-Bold", 15)
     c.drawCentredString(W - M - 125, 268, "Question we answer")
@@ -223,7 +223,7 @@ def build():
     # ---- 5 how it works ----------------------------------------------
     slide(c, 5, "how it works", "Two versions, one definition of done")
     c.setFillColor(PANEL)
-    c.roundedRectangle(M, 120, W / 2 - 10, H - 130, 12, stroke=0, fill=1)
+    c.roundRect(M, 120, W / 2 - 10, H - 130, 12, stroke=0, fill=1)
     c.setFillColor(INK)
     c.setFont("Helvetica-Bold", 17)
     c.drawString(M + 20, H - 165, "serial (pandas)")
@@ -240,7 +240,7 @@ def build():
 
     x2 = W / 2 + 10
     c.setFillColor(PANEL)
-    c.roundedRectangle(x2, 120, W - M, H - 130, 12, stroke=0, fill=1)
+    c.roundRect(x2, 120, W - M, H - 130, 12, stroke=0, fill=1)
     c.setFillColor(BLUE)
     c.setFont("Helvetica-Bold", 17)
     c.drawString(x2 + 20, H - 165, "distributed (Spark)")
@@ -273,7 +273,7 @@ def build():
                                    "across workers by Spark's partitioner."),
     ], H - 145, size=15, gap=34)
     c.setFillColor(PANEL)
-    c.roundedRectangle(M, 110, W - M, 210, 12, stroke=0, fill=1)
+    c.roundRect(M, 110, W - M, 210, 12, stroke=0, fill=1)
     c.setFillColor(BRICK)
     c.setFont("Helvetica-Bold", 14)
     c.drawString(M + 22, 180, "Discussion question")
@@ -311,7 +311,7 @@ def build():
                    "cannot fake a speedup."),
     ], H - 145, size=15, gap=34)
     c.setFillColor(PANEL)
-    c.roundedRectangle(W - M - 250, 120, W - M, 300, 12, stroke=0, fill=1)
+    c.roundRect(W - M - 250, 120, W - M, 300, 12, stroke=0, fill=1)
     c.setFillColor(INK)
     c.setFont("Helvetica-Bold", 15)
     c.drawCentredString(W - M - 125, 268, "Reproduce it")
@@ -355,7 +355,7 @@ def build():
     # ---- 10 failure + next --------------------------------------------
     slide(c, 10, "what we learned", "Failure log + next steps")
     c.setFillColor(PANEL)
-    c.roundedRectangle(M, 240, W - M, H - 130, 12, stroke=0, fill=1)
+    c.roundRect(M, 240, W - M, H - 130, 12, stroke=0, fill=1)
     c.setFillColor(BRICK)
     c.setFont("Helvetica-Bold", 16)
     c.drawString(M + 22, H - 165, "The bug that taught us the most")

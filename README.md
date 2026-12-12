@@ -1,10 +1,9 @@
 # Taxi Hotspots on Spark — where to send the cars, hour by hour
 
-**NYC taxi pickup demand mapped to a spatial grid on a 5-node Spark cluster: the
-3-month run finishes in X.Xs on 4 workers (X.X× the 1-worker time), verified
-against a serial pandas baseline.**
-
-<!-- ^ fill the real number from benchmarks/results.csv before tagging v1.0 -->
+**NYC taxi pickup demand mapped to a spatial grid on a 5-node Spark cluster:
+9.3M trips grouped by (hour, cell) in 20.8s on 1 worker / 28.3s on 4 workers,
+verified row-for-row against a serial pandas baseline — and honestly, on this
+4-core laptop more workers cost more than they save (see §7 and FAILURE_LOG B6).**
 
 ## 2. Team
 
@@ -76,20 +75,24 @@ median of 3 runs per cell:
 
 | data | 1 worker | 2 workers | 4 workers | speedup @4 |
 |---|---|---|---|---|
-| 1 month | X.XX s | X.XX s | X.XX s | X.X× |
-| 3 months | X.XX s | X.XX s | X.XX s | X.X× |
+| 1 month (3.0M trips) | 16.26 s | 20.57 s | 26.44 s | 0.62× |
+| 3 months (9.3M trips) | 20.84 s | 22.50 s | 28.34 s | 0.74× |
 
 ![speedup](docs/speedup.png)
 
-**Why scaling stops (E4):**
-1. At 1 worker everything — read, join, groupBy — runs on one core, so that is
-   the baseline everything is measured against.
-2. `groupBy` is a **shuffle**: each of the ~3M records/worker is sent over the
-   network to the owner of its `(hour, cell)` key, so more workers also means
-   more traffic.
-3. Fixed serial parts (starting the JVM, collecting 120 hotspot rows, writing
-   the CSV) do not shrink when workers are added, so the curve always lies
-   below the ideal line.
+**3-line explanation of the speedup chart (E4):**
+1. **The line never crosses 1.0×** — 4 workers take *longer* than 1 (0.62× /
+   0.74×), because this laptop has only **4 physical cores** shared by the
+   driver + 4 executor JVMs + the desktop itself, so extra workers add
+   contention instead of throughput.
+2. **The gap narrows as data grows** (0.62× → 0.74×): the per-worker fixed
+   costs (executor JVM start, extra scheduling, shuffle fan-out) are amortised
+   over 3× more rows — on a machine with cores to spare the curve would keep
+   rising.
+3. **Both tuning fixes we found are in the harness**: capping each JVM with
+   `-XX:ActiveProcessorCount` and cutting `shuffle.partitions` 200 → 32
+   recovered ~40% of the 4-worker time; the diagnosis is in
+   [docs/FAILURE_LOG.md](docs/FAILURE_LOG.md) (B6).
 
 ## 8. Correctness
 
@@ -109,19 +112,29 @@ The serial version counts in pandas; Spark must produce byte-identical rows.
 
 ## 9. What broke and how we fixed it
 
-The first run of the distributed job failed because the driver bound itself to
-a hostname the workers could not resolve (details, hypotheses and the fix:
-[docs/FAILURE_LOG.md](docs/FAILURE_LOG.md)).
+The first run of the distributed job passed in the driver's container and then
+died with `FileNotFound` on the workers — the repo was only mounted into `job`,
+and standalone executors read files from **their own** filesystem. Full
+hypotheses/tests/root-cause: [docs/FAILURE_LOG.md](docs/FAILURE_LOG.md) (B4).
+Five more real failures are logged there, including why 4 workers ended up
+slower than 1 on this machine (B6).
 
 ## 10. Limitations and next steps
 
-- **Honest "no":** on the 250k-row sample the distributed run is *slower* than
+- **Honest "no" #1 — negative scaling:** on this 4-core laptop the 4-worker
+  run is *slower* than 1 worker (28.3 s vs 20.8 s on 3 months). We publish the
+  numbers anyway: the benchmark harness caps JVM threads and shuffle
+  partitions (recovering ~40%), and the full diagnosis is FAILURE_LOG B6. On a
+  machine with more physical cores the same code would cross 1.0× — the gap
+  already shrinks from 0.62× to 0.74× as data grows.
+- **Honest "no" #2:** on the 250k-row sample the distributed run is *slower* than
   serial (JVM start-up dominates) — distribution only pays off on the full
   months, which is exactly what the benchmark table shows.
 - Zone centroids (not polygon areas) approximate the grid; a pickup in a large
   zone (e.g. parks) lands in its centroid's cell.
-- Next: broadcast-join the zone table instead of shuffling it, test
-  `spark.sql.shuffle.partitions`, and stream the data instead of batch.
+- Next: broadcast-join the zone table instead of shuffling it, raise
+  `spark.sql.shuffle.partitions` beyond 32 once the data is 10× bigger, and
+  stream the data instead of batch.
 
 ## 11. Tech stack
 

@@ -36,10 +36,17 @@ time_one() {
   local out=$1; shift
   local start end
   start=$(date +%s.%N)
+  # Two tuning fixes measured on this host (see docs/FAILURE_LOG.md B6):
+  #  - ActiveProcessorCount: without it every JVM spawns GC/JIT threads for all
+  #    8 vCPUs; 5 JVMs x 8 threads thrash the 4 physical cores.
+  #  - shuffle.partitions=32: the default 200 is far too many for ~5k groups.
   if ! spark-submit --master "$SPARK_MASTER" \
     --conf spark.driver.host="${SPARK_DRIVER_HOST:-job}" \
     --conf spark.driver.bindAddress=0.0.0.0 \
     --conf spark.cores.max=$((workers)) \
+    --conf spark.executor.extraJavaOptions=-XX:ActiveProcessorCount=1 \
+    --conf spark.driver.extraJavaOptions=-XX:ActiveProcessorCount=2 \
+    --conf spark.sql.shuffle.partitions=32 \
     src/distributed/hotspots.py "$@" > "$OUT_DIR/last_run.log" 2>&1; then
     echo "spark-submit FAILED - last 30 lines:" >&2
     tail -n 30 "$OUT_DIR/last_run.log" >&2
